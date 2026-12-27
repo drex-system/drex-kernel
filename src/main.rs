@@ -13,7 +13,7 @@ core::arch::global_asm!(
     "call rust_main",
     ".Lhalt:",
     "hlt",
-    "jump .Lhalt",
+    "jmp .Lhalt",
 );
 
 #[unsafe(no_mangle)]
