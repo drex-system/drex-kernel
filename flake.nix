@@ -38,7 +38,7 @@
           pkgs.xorriso
           pkgs.limine
           pkgs.mtools
-          pkgs.ovmf
+          pkgs.OVMF
           pkgs.gdb
           pkgs.lld
         ];
