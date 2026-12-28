@@ -27,6 +27,8 @@
         extensions = [
           "rust-src"
           "llvm-tools-preview"
+          "rust-analyzer"
+          "rustfmt"
         ];
       };
     in
