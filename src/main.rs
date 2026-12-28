@@ -2,12 +2,20 @@
 #![no_main]
 
 use core::panic::PanicInfo;
-use limine::BaseRevision;
 use x86_64::instructions::port::{PortReadOnly, PortWriteOnly};
+use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
+
+#[used]
+#[unsafe(link_section = ".limine_requests_start_marker")]
+static REQUESTS_START: RequestsStartMarker = RequestsStartMarker::new();
 
 #[used]
 #[unsafe(link_section = ".limine_requests")]
 static BASE_REVISION: BaseRevision = BaseRevision::new();
+
+#[used]
+#[unsafe(link_section = ".limine_requests_end_marker")]
+static REQUESTS_END: RequestsEndMarker = RequestsEndMarker::new();
 
 const COM1: u16 = 0x3F8;
 
