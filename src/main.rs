@@ -34,7 +34,11 @@ pub extern "C" fn _start() -> ! {
 }
 
 #[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
+fn panic(info: &PanicInfo) -> ! {
+    use core::fmt::Write;
+
+    let mut com1 = serial::Serial::new(serial::Serial::COM1);
+    let _ = write!(com1, "PANIC: {}\n", info);
     loop {
         unsafe { core::arch::asm!("hlt") }
     }
