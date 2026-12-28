@@ -28,6 +28,8 @@ pub extern "C" fn _start() -> ! {
 
     com1.print(text);
 
+    panic!("some text");
+
     loop {
         unsafe { core::arch::asm!("hlt") }
     }
