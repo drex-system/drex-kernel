@@ -38,9 +38,10 @@ fn print(port: u16, s: &str) {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
+    init_serial(COM1);
+    print(COM1, "Start _start()\n");
     assert!(BASE_REVISION.is_supported());
     let text: &str = "Hello, Drex\n";
-    init_serial(COM1);
 
     print(COM1, text);
 
