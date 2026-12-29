@@ -3,8 +3,9 @@
 
 mod serial;
 
+use core::fmt::Write;
 use core::panic::PanicInfo;
-use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
+use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker, request::MemmapRequest};
 
 #[used]
 #[unsafe(link_section = ".limine_requests_start_marker")]
@@ -15,18 +16,39 @@ static REQUESTS_START: RequestsStartMarker = RequestsStartMarker::new();
 static BASE_REVISION: BaseRevision = BaseRevision::new();
 
 #[used]
+#[unsafe(link_section = ".limine_requests")]
+static MEM_MAP_REQUEST: MemmapRequest = MemmapRequest::new();
+
+#[used]
 #[unsafe(link_section = ".limine_requests_end_marker")]
 static REQUESTS_END: RequestsEndMarker = RequestsEndMarker::new();
 
 #[unsafe(no_mangle)]
 pub extern "C" fn _start() -> ! {
-    let com1 = serial::Serial::new(serial::Serial::COM1);
+    let mut com1 = serial::Serial::new(serial::Serial::COM1);
     com1.init();
-    com1.print("Start _start()\n");
-    assert!(BASE_REVISION.is_supported());
-    let text: &str = "Hello, Drex\n";
+    let _ = write!(com1, "Start _start()\n");
 
-    com1.print(text);
+    assert!(BASE_REVISION.is_supported());
+
+    let _ = write!(com1, "Hello, Drex\n");
+
+    if let Some(resp) = MEM_MAP_REQUEST.response() {
+        for entry in resp.entries().iter().take(10) {
+            let ty = match entry.type_ {
+                0 => "usable",
+                1 => "reserved",
+                2 => "acpi_reclaimable",
+                3 => "acpi_nvs",
+                4 => "bad",
+                5 => "bootloader",
+                6 => "kernel",
+                7 => "framebuffer",
+                _ => "other",
+            };
+            let _ = write!(com1, "base={:#x} len={:#x} type={}\n", entry.base, entry.length, ty);
+        }
+    }
 
     loop {
         unsafe { core::arch::asm!("hlt") }
@@ -35,8 +57,6 @@ pub extern "C" fn _start() -> ! {
 
 #[panic_handler]
 fn panic(info: &PanicInfo) -> ! {
-    use core::fmt::Write;
-
     let mut com1 = serial::Serial::new(serial::Serial::COM1);
     let _ = write!(com1, "PANIC: {}\n", info);
     loop {
