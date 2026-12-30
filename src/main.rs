@@ -5,7 +5,7 @@ mod serial;
 
 use core::fmt::Write;
 use core::panic::PanicInfo;
-use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker, request::MemmapRequest};
+use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker, request::{HhdmRequest, MemmapRequest}};
 
 #[used]
 #[unsafe(link_section = ".limine_requests_start_marker")]
@@ -18,6 +18,10 @@ static BASE_REVISION: BaseRevision = BaseRevision::new();
 #[used]
 #[unsafe(link_section = ".limine_requests")]
 static MEM_MAP_REQUEST: MemmapRequest = MemmapRequest::new();
+
+#[used]
+#[unsafe(link_section = ".limine_requests")]
+static HHDM_REQUEST: HhdmRequest = HhdmRequest::new();
 
 #[used]
 #[unsafe(link_section = ".limine_requests_end_marker")]
@@ -34,7 +38,7 @@ pub extern "C" fn _start() -> ! {
     let _ = write!(com1, "Hello, Drex\n");
 
     if let Some(resp) = MEM_MAP_REQUEST.response() {
-        for entry in resp.entries().iter().take(10) {
+        for entry in resp.entries().iter().take(30) {
             let ty = match entry.type_ {
                 0 => "usable",
                 1 => "reserved",
@@ -49,6 +53,13 @@ pub extern "C" fn _start() -> ! {
             let _ = write!(com1, "base={:#x} len={:#x} type={}\n", entry.base, entry.length, ty);
         }
     }
+
+    let hhdm_offset = match HHDM_REQUEST.response() {
+        Some(resp) => resp.offset,
+        None => panic!("HHDM_REQUEST.response() return None"),
+    };
+
+    let _ = write!(com1, "{}\n", hhdm_offset);
 
     loop {
         unsafe { core::arch::asm!("hlt") }
