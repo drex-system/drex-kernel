@@ -55,10 +55,9 @@ pub extern "C" fn _start() -> ! {
         }
     }
 
-    let hhdm_offset = match HHDM_REQUEST.response() {
-        Some(resp) => resp.offset,
-        None => panic!("HHDM_REQUEST.response() return None"),
-    };
+    let hhdm_offset = HHDM_REQUEST.response()
+        .expect("HHDM_REQUEST.response() returned None")
+        .offset;
 
     let _ = write!(com1, "hhdm_offset = {:#x}\n", hhdm_offset);
     const PHYS_TEST: u64 = 0x100000;
