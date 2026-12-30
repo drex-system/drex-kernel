@@ -63,7 +63,7 @@ pub extern "C" fn _start() -> ! {
     const PHYS_TEST: u64 = 0x100000;
 
     let virt = VirtAddr::new(hhdm_offset) + PHYS_TEST;
-    let _ = write!(com1, "Read 0x100000: {}", unsafe { *virt.as_ptr::<u64>() });
+    let _ = write!(com1, "Read 0x100000: {}\n", unsafe { *virt.as_ptr::<u64>() });
 
     loop {
         unsafe { core::arch::asm!("hlt") }
