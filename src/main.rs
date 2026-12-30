@@ -6,6 +6,7 @@ mod serial;
 use core::fmt::Write;
 use core::panic::PanicInfo;
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker, request::{HhdmRequest, MemmapRequest}};
+use x86_64::VirtAddr;
 
 #[used]
 #[unsafe(link_section = ".limine_requests_start_marker")]
@@ -60,6 +61,10 @@ pub extern "C" fn _start() -> ! {
     };
 
     let _ = write!(com1, "hhdm_offset = {:#x}\n", hhdm_offset);
+    const PHYS_TEST: u64 = 0x100000;
+
+    let virt = VirtAddr::new(hhdm_offset) + PHYS_TEST;
+    let _ = write!(com1, "Read 0x100000: {}", unsafe { *virt.as_ptr::<u64>() });
 
     loop {
         unsafe { core::arch::asm!("hlt") }
