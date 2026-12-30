@@ -59,7 +59,7 @@ pub extern "C" fn _start() -> ! {
         None => panic!("HHDM_REQUEST.response() return None"),
     };
 
-    let _ = write!(com1, "{}\n", hhdm_offset);
+    let _ = write!(com1, "hhdm_offset = {:#x}\n", hhdm_offset);
 
     loop {
         unsafe { core::arch::asm!("hlt") }
