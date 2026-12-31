@@ -39,7 +39,7 @@ pub extern "C" fn _start() -> ! {
     let _ = write!(com1, "Hello, Drex\n");
 
     if let Some(resp) = MEM_MAP_REQUEST.response() {
-        for entry in resp.entries().iter().take(30) {
+        for entry in resp.entries().iter() {
             let ty = match entry.type_ {
                 0 => "usable",
                 1 => "reserved",
@@ -53,6 +53,8 @@ pub extern "C" fn _start() -> ! {
             };
             let _ = write!(com1, "base={:#x} len={:#x} type={}\n", entry.base, entry.length, ty);
         }
+
+        let _ = write!(com1, "entries: {}\n", resp.entries().len());
     }
 
     let hhdm_offset = HHDM_REQUEST.response()
